@@ -4,322 +4,399 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbf8f4">
-<title>Seberapa FoMO Kamu</title>
+<title>Choose Your Path</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday, playful but kind: a booth toy for an expo, opened by phone from a QR
-   IDEA a social-media feed: notifications on the intro, story cards for questions
-   PICTURE the stack of notifications, then the story card, then the score with 101 real respondents as dots
-   COLOUR warm white ground, notification red #ff3b47, ink #1b1530, sunny accent #ffc42e
+/* VOICE playful booth game, kind and non-judging
+   IDEA a hand of activity cards, a face-down social card, and a fork in the road
+   PICTURE the six activity cards as a hand, then a social-media post card that flips over
+   COLOUR warm white ground, ink #1b1530, notification red #ff3b47, sunny #ffc42e, one colour per activity
    TYPE Plus Jakarta Sans 800 + 400
-   LAYOUT phone first: one column, sticky progress, big thumb-sized answers; laptop: quiz left, context right */
-:root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#141019);--ink:light-dark(#1b1530,#f3eef8);--mute:light-dark(#6b6478,#b3abc0);--card:light-dark(#ffffff,#211a2c);--soft:light-dark(#f4efe8,#2b2238);--line:light-dark(#e7e0d8,#3a3046);--red:#ff3b47;--red2:light-dark(#ffe3e5,#4a1d27);--sun:#ffc42e;--sun2:light-dark(#fff3cf,#3d3315)}
+   LAYOUT phone first, one column with a sticky stage bar; laptop widens the card grid to three columns */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#141019);--ink:light-dark(#1b1530,#f3eef8);--mute:light-dark(#6b6478,#b3abc0);--card:light-dark(#ffffff,#211a2c);--soft:light-dark(#f4efe8,#2b2238);--line:light-dark(#e7e0d8,#3a3046);--red:#ff3b47;--red2:light-dark(#ffe3e5,#4a1d27);--sun:#ffc42e;--sun2:light-dark(#fff3cf,#3d3315);--dark:#1b1530}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0}
+p{margin:0}
 button{font:inherit;color:inherit}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body data-screen="intro">
+<body>
 
 <style>
-.wrap{max-width:1180px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:20px}
-@media(min-width:900px){.wrap{grid-template-columns:minmax(0,540px) minmax(0,1fr);align-items:start;gap:32px;padding-top:36px}}
+.wrap{max-width:860px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute)}
 .brand i{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.stagebar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stagebar span{font-size:13px;font-weight:600;color:var(--mute);border-top:4px solid var(--line);padding-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stagebar span.on{color:var(--ink);border-color:var(--red)}
+.stagebar span.done{border-color:var(--ink)}
+.head{margin:8px 0 14px}
+.head small{display:block;font-size:13px;font-weight:600;color:var(--red);margin-bottom:6px}
+.head h2{font-size:clamp(26px,6.5vw,36px);text-wrap:balance}
+.head p{color:var(--mute);margin-top:8px;max-width:52ch}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:18px;border:0;border-radius:18px;background:var(--red);color:#fff;font-weight:800;font-size:18px;cursor:pointer;box-shadow:0 10px 24px -12px var(--red)}
+.cta:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:default}
+.cta:not(:disabled):active{transform:scale(.98)}
+.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
 </style>
 <div class="wrap">
-<main id="app">
   <div class="brand"><i></i>Kelompok 7 · Expo MSPD</div>
+  <nav class="stagebar" id="stagebar" hidden aria-label="Tahap permainan">
+    <span data-s="1">1 · Your Choice</span><span data-s="2">2 · Social Pressure</span><span data-s="3">3 · Final Decision</span>
+  </nav>
 
   <style>
-  .intro{padding-top:10px}
-  .intro h1{font-size:clamp(36px,9vw,52px);text-wrap:balance}
+  .intro h1{font-size:clamp(40px,11vw,64px);line-height:1;margin-top:14px}
   .intro h1 span{color:var(--red)}
-  .lead{color:var(--mute);margin:10px 0 0;max-width:40ch}
-  .feed{position:relative;margin:22px 0 4px;display:grid;gap:10px}
-  .ntf{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 10px 24px -18px rgba(27,21,48,.5);animation:drop .5s ease-out backwards}
-  .ntf:nth-child(2){margin-left:14px;animation-delay:.12s}
-  .ntf:nth-child(3){margin-left:28px;animation-delay:.24s;opacity:.85}
-  @keyframes drop{from{transform:translateY(-12px);opacity:0}}
-  .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff}
-  .ntf p{margin:0;font-size:14px;line-height:1.35}
-  .ntf p b{font-weight:800}
-  .ntf small{font-size:13px;color:var(--mute);white-space:nowrap}
-  .dot{position:absolute;top:-8px;right:-4px;background:var(--red);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:2px 9px;box-shadow:0 0 0 3px var(--bg)}
-  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
-  .chip{background:var(--soft);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mute);white-space:nowrap}
-  .cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:20px;border:0;border-radius:18px;background:var(--red);color:#fff;font-weight:800;font-size:18px;cursor:pointer;box-shadow:0 10px 24px -12px var(--red)}
-  .cta:active{transform:scale(.98)}
-  .fine{font-size:13px;color:var(--mute);margin:12px 0 0;text-align:center}
+  .intro .lead{color:var(--mute);margin-top:12px;max-width:44ch}
+  .fan{position:relative;height:190px;margin:26px auto 10px;max-width:420px}
+  .fan .mini{position:absolute;left:50%;bottom:0;width:96px;height:136px;margin-left:-48px;border-radius:16px;border:3px solid var(--card);box-shadow:0 14px 28px -16px rgba(27,21,48,.6);transform-origin:50% 120%;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;color:#fff;font-weight:800;font-size:13px;animation:deal .6s ease-out backwards}
+  @keyframes deal{from{transform:translateY(40px) rotate(0);opacity:0}}
+  .rules{display:grid;gap:10px;margin-top:18px}
+  .rule{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  .rule b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:800}
+  .rule p{font-size:15px}
+  .rule p strong{display:block}
   </style>
-  <section class="intro" id="s-intro">
-    <h1>Seberapa <span>FoMO</span> kamu?</h1>
-    <p class="lead">Takut ketinggalan info, tren, atau capaian teman? Jawab 6 pertanyaan singkat dan temukan level FoMO-mu.</p>
-    <div class="feed" aria-hidden="true">
-      <span class="dot">3</span>
-      <div class="ntf"><span class="av" style="background:#ff3b47">R</span><p><b>Raka</b> baru saja juara 1 lomba UI/UX nasional</p><small>2 mnt</small></div>
-      <div class="ntf"><span class="av" style="background:#1b1530">B</span><p><b>Open recruitment BEM</b> ditutup 2 jam lagi</p><small>1 jam</small></div>
-      <div class="ntf"><span class="av" style="background:#e0a400">S</span><p><b>Sinta</b> dan 12 temanmu ikut seminar ini</p><small>3 jam</small></div>
+  <section class="intro" id="s0">
+    <h1>Choose Your <span>Path</span></h1>
+    <p class="lead">Kamu mahasiswa baru dengan banyak kesempatan kegiatan kampus, tapi waktu dan energimu terbatas. Aktivitas mana yang jadi prioritasmu?</p>
+    <div class="fan" id="fan" aria-hidden="true"></div>
+    <div class="rules">
+      <div class="rule"><b>1</b><p><strong>Your Choice</strong>Pilih 3 dari 6 aktivitas.</p></div>
+      <div class="rule"><b>2</b><p><strong>Social Pressure</strong>Ambil satu kartu situasi sosial secara acak.</p></div>
+      <div class="rule"><b>3</b><p><strong>Final Decision</strong>STAY dengan pilihanmu, atau SWITCH ke aktivitas lain.</p></div>
     </div>
-    <div class="meta"><span class="chip">6 pertanyaan</span><span class="chip">± 1 menit</span><span class="chip">Jawaban tidak disimpan</span></div>
-    <button class="cta" id="start" type="button">Mulai kuis <span aria-hidden="true">→</span></button>
-    <p class="fine">Notifikasi di atas hanya ilustrasi.</p>
+    <button class="cta" id="go" type="button">Mulai main →</button>
   </section>
 
   <style>
-  .quiz{padding-top:6px}
-  .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(10px,env(safe-area-inset-top)) 0 10px;margin:0 0 4px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center}
-  .back{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;font-size:18px}
-  .back:disabled{opacity:.35;cursor:default}
-  .segs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-  .segs i{height:5px;border-radius:5px;background:var(--line);transition:background .25s}
-  .segs i.on{background:var(--red)}
-  .count{font-size:13px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .story{background:var(--ink);color:var(--bg);border-radius:24px;padding:22px 20px 24px;min-height:200px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;position:relative;overflow:hidden}
-  .story::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:var(--red);opacity:.9}
-  .story .tag{position:relative;z-index:1;align-self:flex-start;background:rgba(255,255,255,.14);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
-  .story h2{position:relative;z-index:1;font-size:clamp(22px,6vw,28px);line-height:1.2;text-wrap:pretty}
-  .story.pop{animation:pop .35s ease-out}
-  @keyframes pop{from{transform:translateX(18px);opacity:0}}
-  .opts{display:grid;gap:8px;margin-top:14px}
-  .opt{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;min-height:56px;padding:10px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;text-align:left;font-weight:600;transition:border-color .15s,background .15s,transform .1s}
-  .opt:active{transform:scale(.985)}
-  .opt .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--soft)}
-  .opt:nth-child(4) .n{background:var(--red2);color:var(--red)}
-  .opt:nth-child(5) .n{background:var(--red);color:#fff}
-  @media(hover:hover){.opt:hover{border-color:var(--red)}}
-  .opt.sel{border-color:var(--red);background:var(--red2)}
-  .opt.sel .n{background:var(--red);color:#fff}
-  .hint{font-size:13px;color:var(--mute);margin:12px 0 0;text-align:center}
-  @media(hover:none){.hint{display:none}}
+  .hand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media(min-width:640px){.hand{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .act{position:relative;text-align:left;border:2px solid var(--line);border-radius:18px;background:var(--card);padding:0;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;min-height:168px;transition:transform .15s,border-color .15s,box-shadow .15s}
+  .act .top{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:#fff}
+  .act .top svg{width:34px;height:34px}
+  .act .body{padding:10px 12px 12px;display:grid;gap:4px}
+  .act h3{font-size:17px}
+  .act p{font-size:13px;color:var(--mute);line-height:1.35}
+  .act .chk{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.8);display:grid;place-items:center;font-weight:800;font-size:13px}
+  .act.sel{border-color:var(--ink);transform:translateY(-3px);box-shadow:0 14px 26px -16px rgba(27,21,48,.6)}
+  .act.sel .chk{background:#fff;color:var(--dark);border-color:#fff}
+  .act.dim{opacity:.45}
+  .act:disabled{cursor:default}
+  .picked{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-weight:600;color:var(--mute);font-size:15px}
+  .picked b{color:var(--ink)}
   </style>
-  <section class="quiz" id="s-quiz" hidden aria-live="polite">
-    <div class="bar">
-      <button class="back" id="back" type="button" aria-label="Pertanyaan sebelumnya">←</button>
-      <div class="segs" id="segs"></div>
-      <span class="count" id="count">1/6</span>
-    </div>
-    <div class="story" id="story"><span class="tag" id="tag">Info terbaru</span><h2 id="qtext"></h2></div>
-    <div class="opts" id="opts" role="group" aria-label="Pilihan jawaban"></div>
-    <p class="hint">Bisa juga tekan angka 1–5 di keyboard</p>
+  <section id="s1" hidden>
+    <div class="head"><small>Stage 1 · Your Choice</small><h2>Pilih 3 aktivitas prioritasmu</h2><p>Waktumu cuma cukup untuk tiga. Pilih yang paling ingin kamu jalani semester ini.</p></div>
+    <div class="hand" id="hand"></div>
+    <div class="picked"><span>Terpilih: <b id="nsel">0</b> / 3</span><span id="hintsel">Tap kartu untuk memilih</span></div>
+    <button class="cta" id="to2" type="button" disabled>Kunci pilihan →</button>
   </section>
 
   <style>
-  .res{padding-top:10px}
-  .hero{background:var(--ink);color:var(--bg);border-radius:24px;padding:22px 20px;position:relative;overflow:hidden}
-  .hero::after{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:var(--red)}
+  .mypath{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px 5px 6px;font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+  .pill i{width:16px;height:16px;border-radius:50%}
+  .deck{perspective:1200px;max-width:440px;margin:0 auto}
+  .flip{position:relative;height:330px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+  .flip.open{transform:rotateY(180deg);cursor:default}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;overflow:hidden}
+  .back{background:var(--dark);color:#fff;display:grid;place-items:center;text-align:center;padding:24px;box-shadow:0 18px 36px -20px rgba(27,21,48,.8)}
+  .back::before,.back::after{content:"";position:absolute;border-radius:50%}
+  .back::before{width:200px;height:200px;background:var(--red);right:-60px;top:-60px}
+  .back::after{width:120px;height:120px;background:var(--sun);left:-30px;bottom:-30px}
+  .back div{position:relative;z-index:1}
+  .back b{display:block;font-size:26px;margin-bottom:6px}
+  .back span{opacity:.8;font-size:15px}
+  .front{transform:rotateY(180deg);background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;box-shadow:0 18px 36px -20px rgba(27,21,48,.5)}
+  .post-h{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .post-h .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800}
+  .post-h b{display:block;font-size:15px}
+  .post-h small{color:var(--mute);font-size:13px}
+  .post-img{flex:1;display:grid;place-items:center;padding:16px;color:#fff;text-align:center}
+  .post-img strong{font-size:clamp(20px,5.5vw,24px);line-height:1.2;max-width:18ch}
+  .post-f{padding:12px 16px;font-size:14px;display:flex;justify-content:space-between;gap:10px;color:var(--mute)}
+  .post-f b{color:var(--ink)}
+  .sit{margin-top:14px;background:var(--sun2);border-radius:16px;padding:14px 16px;font-weight:600}
+  </style>
+  <section id="s2" hidden>
+    <div class="head"><small>Stage 2 · Social Pressure</small><h2>Ambil satu kartu situasi</h2><p>Saat kamu sudah yakin dengan pilihanmu, sebuah kabar muncul di linimasa…</p></div>
+    <div class="mypath" id="path2"></div>
+    <div class="deck">
+      <div class="flip" id="flip" role="button" tabindex="0" aria-label="Ambil kartu situasi sosial">
+        <div class="face back"><div><b>Kartu Situasi</b><span>Tap untuk membuka</span></div></div>
+        <div class="face front" id="post"></div>
+      </div>
+    </div>
+    <p class="sit" id="sit" hidden></p>
+    <button class="cta" id="to3" type="button" hidden>Lanjut ke keputusan →</button>
+  </section>
+
+  <style>
+  .forks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .fork{border:2px solid var(--line);border-radius:20px;background:var(--card);padding:18px 14px;text-align:left;cursor:pointer;display:grid;gap:6px;min-height:150px;align-content:start}
+  .fork b{font-size:26px;letter-spacing:-.02em}
+  .fork span{font-size:14px;color:var(--mute);line-height:1.35}
+  .fork.stay b{color:var(--ink)}
+  .fork.switch b{color:var(--red)}
+  .fork.sel{border-color:var(--ink);background:var(--soft)}
+  .fork.switch.sel{border-color:var(--red);background:var(--red2)}
+  .sub{margin-top:18px}
+  .sub h3{font-size:17px;margin-bottom:4px}
+  .sub p{color:var(--mute);font-size:14px;margin-bottom:10px}
+  .row{display:flex;flex-wrap:wrap;gap:8px}
+  .chipbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);padding:6px 14px 6px 8px;cursor:pointer;font-weight:600;font-size:14px}
+  .chipbtn i{width:18px;height:18px;border-radius:50%}
+  .chipbtn.sel{border-color:var(--ink);background:var(--soft)}
+  .chipbtn.drop.sel{border-color:var(--red);background:var(--red2);text-decoration:line-through}
+  .reasons{display:grid;gap:8px}
+  .reason{text-align:left;min-height:52px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);padding:10px 14px;cursor:pointer;font-weight:600}
+  .reason.sel{border-color:var(--ink);background:var(--soft)}
+  </style>
+  <section id="s3" hidden>
+    <div class="head"><small>Stage 3 · Final Decision</small><h2>STAY atau SWITCH?</h2><p id="q3"></p></div>
+    <div class="mypath" id="path3"></div>
+    <div class="forks">
+      <button class="fork stay" id="stay" type="button"><b>STAY</b><span>Tetap dengan tiga pilihan awalku.</span></button>
+      <button class="fork switch" id="switch" type="button"><b>SWITCH</b><span>Ganti salah satu dengan aktivitas lain.</span></button>
+    </div>
+    <div class="sub" id="swap" hidden>
+      <h3>Lepas satu aktivitas</h3><p>Waktumu tetap cukup untuk tiga saja.</p>
+      <div class="row" id="dropRow"></div>
+      <h3 style="margin-top:14px">Ganti dengan</h3>
+      <div class="row" id="addRow"></div>
+    </div>
+    <div class="sub" id="why" hidden>
+      <h3>Apa alasan utamamu?</h3><p>Pilih yang paling jujur.</p>
+      <div class="reasons" id="reasons"></div>
+    </div>
+    <button class="cta" id="finish" type="button" disabled>Lihat jalurku →</button>
+  </section>
+
+  <style>
+  .hero{background:var(--dark);color:#fff;border-radius:24px;padding:22px 20px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-50px;top:-50px;width:120px;height:120px;border-radius:50%;background:var(--red)}
   .hero > *{position:relative;z-index:1}
-  .hero small{font-size:13px;opacity:.75}
-  .num{display:flex;align-items:baseline;gap:8px;margin-top:6px}
-  .num b{font-size:clamp(72px,22vw,96px);line-height:.9;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-  .num span{opacity:.75}
-  .tier{display:inline-block;margin-top:14px;background:var(--sun);color:#1b1530;font-weight:800;border-radius:999px;padding:6px 14px;font-size:16px}
-  .hero p{margin:10px 0 0;max-width:34ch}
+  .hero small{opacity:.75;font-size:13px}
+  .hero h2{font-size:clamp(28px,7.5vw,40px);margin-top:6px;max-width:14ch;padding-right:56px}
+  .hero p{margin-top:10px;max-width:40ch;opacity:.9}
+  .final{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+  .fcard{border-radius:14px;overflow:hidden;background:rgba(255,255,255,.08)}
+  .fcard div{height:44px;display:grid;place-items:center}
+  .fcard div svg{width:26px;height:26px}
+  .fcard p{font-size:13px;font-weight:800;padding:8px;text-align:center}
+  .fcard.new{box-shadow:0 0 0 2px var(--sun)}
   .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:12px}
   .box h3{font-size:17px;margin-bottom:6px}
-  .box p{margin:0}
-  .muted{color:var(--mute)}
-  .fig{position:relative;height:140px;margin-top:10px}
-  .fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  .fig text{font-size:13px;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
-  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:6px}
-  .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-  .dims{display:grid;gap:12px;margin-top:8px}
-  .dim{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;font-size:15px}
-  .dim .v{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
-  .dim .track{grid-column:1/-1;height:10px;background:var(--soft);border-radius:6px;overflow:hidden}
-  .dim .track i{display:block;height:100%;background:var(--sun);border-radius:6px;transition:width .6s ease-out}
-  .dim .track i.top{background:var(--red)}
-  .tipbox{background:var(--sun2);border-color:transparent}
+  .box p{color:var(--mute)}
+  .tagc{display:inline-block;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800;margin-bottom:8px}
+  .tally{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:10px}
+  .tbar{display:flex;height:14px;border-radius:8px;overflow:hidden;background:var(--soft);grid-column:1/-1}
+  .tbar i{display:block;height:100%}
+  .tally small{color:var(--mute);font-size:13px}
+  .reset{background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:36px}
   .acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
-  .btn{min-height:52px;border-radius:16px;border:0;background:var(--red);color:#fff;font-weight:800;cursor:pointer}
-  .btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
-  .toast{font-size:13px;color:var(--mute);margin:10px 0 0;text-align:center;overflow-wrap:anywhere}
+  .acts .cta{margin-top:0;font-size:16px;min-height:52px}
+  .toast{font-size:13px;color:var(--mute);margin-top:10px;text-align:center;overflow-wrap:anywhere}
   </style>
-  <section class="res" id="s-res" hidden aria-live="polite">
+  <section id="s4" hidden>
     <div class="hero">
-      <small>Skor FoMO kamu</small>
-      <div class="num"><b id="score">0</b><span>/ 30</span></div>
-      <span class="tier" id="tier"></span>
-      <p id="desc"></p>
+      <small id="r-kicker">Jalurmu</small>
+      <h2 id="r-title"></h2>
+      <p id="r-text"></p>
+      <div class="final" id="r-cards"></div>
     </div>
     <div class="box">
-      <h3>Kamu di antara hasil survei</h3>
-      <p class="muted" id="ref"></p>
-      <div class="fig" id="fig" role="img" aria-label="Skor kamu dibandingkan sebaran skor 101 responden survei"><svg id="chart"></svg></div>
-      <div class="legend"><span><i style="background:var(--red)"></i>Skor kamu</span><span><i style="background:var(--line)"></i>1 titik = 1 responden</span></div>
+      <span class="tagc" id="r-tag"></span>
+      <h3 id="r-h"></h3>
+      <p id="r-p"></p>
     </div>
     <div class="box">
-      <h3>Pemicu FoMO kamu</h3>
-      <div class="dims" id="dims"></div>
+      <h3>Kaitannya dengan penelitian kami</h3>
+      <p>Survei kami pada 101 mahasiswa SI 2025 menemukan bahwa dorongan ikut organisasi dan lomba lebih terkait dengan <b>membandingkan diri dengan teman</b> (r = 0,32) daripada <b>takut ketinggalan</b> (r = 0,20). Tekanan sosial memang terasa, dan menyadarinya membantu kita memilih dengan sadar.</p>
     </div>
-    <div class="box tipbox">
-      <h3 id="tiph"></h3>
-      <p id="tipp"></p>
+    <div class="box" id="tallyBox">
+      <h3>Pilihan pemain di perangkat ini</h3>
+      <div class="tally">
+        <div class="tbar" id="tbar"></div>
+        <small id="tcount"></small>
+        <button class="reset" id="treset" type="button">Reset hitungan</button>
+      </div>
     </div>
     <div class="acts">
-      <button class="btn ghost" id="again" type="button">Ulangi</button>
-      <button class="btn" id="copy" type="button">Salin hasil</button>
+      <button class="cta ghost" id="copy" type="button">Salin hasil</button>
+      <button class="cta" id="again" type="button">Main lagi</button>
     </div>
     <p class="toast" id="toast" hidden></p>
   </section>
-</main>
-
-<style>
-.side{display:grid;gap:12px}
-body[data-screen=quiz] .side{display:none}
-@media(min-width:900px){body[data-screen=quiz] .side{display:grid}.side{position:sticky;top:24px}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
-.panel h3{font-size:17px;margin-bottom:6px}
-.panel p{margin:0;color:var(--mute);font-size:15px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
-.stat b{display:block;font-size:clamp(22px,6vw,28px);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
-.stat span{font-size:13px;color:var(--mute);line-height:1.3;display:block}
-.dist{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:12px 0 10px;gap:2px}
-.dist i{display:block;height:100%}
-.lv{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
-.lv:first-of-type{border-top:0}
-.lv i{width:12px;height:12px;border-radius:50%}
-.lv small{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.lv span b{font-weight:600}
-.lv span em{font-style:normal;color:var(--mute);font-size:13px;margin-left:6px;white-space:nowrap}
-.foot{font-size:13px;color:var(--mute);margin:4px 2px 0}
-</style>
-<aside class="side" id="side">
-  <div class="panel">
-    <h3>Dari survei Kelompok 7</h3>
-    <p>101 mahasiswa SI angkatan 2025 UPN "Veteran" Yogyakarta, November 2026.</p>
-    <div class="stats">
-      <div class="stat"><b id="s-mean">–</b><span>rata-rata skor</span></div>
-      <div class="stat"><b id="s-range">–</b><span>rentang skor</span></div>
-      <div class="stat"><b>0,32</b><span>r social comparison ↔ motivasi</span></div>
-    </div>
-  </div>
-  <div class="panel">
-    <h3>Sebaran level FoMO</h3>
-    <div class="dist" id="dist" role="img" aria-label="Sebaran responden per level FoMO"></div>
-    <div id="levels"></div>
-  </div>
-  <div class="panel">
-    <h3>Temuan penelitian</h3>
-    <p>Mahasiswa lebih terdorong ikut organisasi dan lomba karena membandingkan diri dengan teman (r = 0,32) daripada karena takut ketinggalan (r = 0,20). FoMO yang tinggi justru sejalan dengan lebih sering ragu ikut kegiatan.</p>
-  </div>
-  <p class="foot">Versi singkat 6 butir dari skala FoMO penelitian (korelasi dengan skala lengkap r = 0,98). Kuis refleksi, bukan alat diagnosis.</p>
-</aside>
 </div>
 
 <script>
 {
-const Q = [
-  ['Saya merasa cemas ketika tidak tahu apa yang sedang dibicarakan atau dilakukan teman-teman saya.', 0],
-  ['Saya merasa gelisah dan terdorong terus memantau media sosial agar tidak melewatkan kabar atau tren terkini.', 0],
-  ['Saya takut dianggap ketinggalan zaman jika tidak mengikuti tren yang sedang ramai di media sosial.', 1],
-  ['Saya merasa cemas ketika tidak tahu tren terbaru yang sedang dibahas orang-orang di sekitar saya.', 1],
-  ['Saya sering merasa kehilangan pengalaman penting karena tidak ikut acara atau kegiatan teman-teman saya.', 2],
-  ['Saya merasa gelisah dan khawatir tertinggal dari capaian yang sudah diraih teman-teman sebaya saya.', 2]
+const ICON = {
+  org: '<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="10" r="4"/><circle cx="7" cy="14" r="3"/><circle cx="25" cy="14" r="3"/><path d="M9 26c0-4 3-7 7-7s7 3 7 7M2 26c0-3 2-5 5-5M30 26c0-3-2-5-5-5"/></svg>',
+  comp: '<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5h12v7a6 6 0 0 1-12 0z"/><path d="M10 7H5a4 4 0 0 0 5 6M22 7h5a4 4 0 0 1-5 6M16 18v5M11 27h10l-1-4h-8z"/></svg>',
+  intern: '<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="10" width="24" height="16" rx="3"/><path d="M12 10V7a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M4 17h24"/></svg>',
+  vol: '<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M16 27S5 20 5 12a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 8-11 15-11 15z"/></svg>',
+  acad: '<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M3 12l13-6 13 6-13 6z"/><path d="M8 15v6c0 2 4 4 8 4s8-2 8-4v-6M29 12v7"/></svg>',
+  net: '<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="16" cy="16" r="4"/><circle cx="6" cy="7" r="3"/><circle cx="26" cy="7" r="3"/><circle cx="6" cy="25" r="3"/><circle cx="26" cy="25" r="3"/><path d="M8 9l5 4M24 9l-5 4M8 23l5-4M24 23l-5-4"/></svg>'
+};
+const ACTS = [
+  { id: 'org', name: 'Organization', id_name: 'Organisasi', desc: 'Gabung BEM, himpunan, atau UKM.', color: '#ff3b47' },
+  { id: 'comp', name: 'Competition', id_name: 'Kompetisi', desc: 'Ikut lomba UI/UX, hackathon, atau karya tulis.', color: '#e08a00' },
+  { id: 'intern', name: 'Internship', id_name: 'Magang', desc: 'Pengalaman kerja di perusahaan atau startup.', color: '#2f6fe0' },
+  { id: 'vol', name: 'Volunteering', id_name: 'Relawan', desc: 'Kegiatan sosial dan pengabdian masyarakat.', color: '#1f9a66' },
+  { id: 'acad', name: 'Academic', id_name: 'Akademik', desc: 'Fokus IPK, asisten lab, atau riset dosen.', color: '#7a4fd6' },
+  { id: 'net', name: 'Networking', id_name: 'Networking', desc: 'Seminar, komunitas tech, kenal senior.', color: '#1b1530' }
 ];
-const DIMS = ['Info terbaru', 'Tren', 'Capaian teman'];
-const LABELS = ['Sangat tidak setuju', 'Tidak setuju', 'Netral', 'Setuju', 'Sangat setuju'];
-// Skor FoMO 6 butir (butir 2, 4, 5, 6, 8, 10 kuesioner asli) dari 101 responden, sudah dianonimkan
-const DATA = [6,8,9,10,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,13,13,13,14,14,14,15,15,15,15,15,16,16,16,16,16,16,16,16,16,17,17,17,17,17,17,17,17,17,17,17,18,18,18,18,18,18,18,18,18,18,18,18,18,18,19,19,19,19,20,20,20,20,20,20,20,20,20,20,21,21,21,21,22,22,22,22,23,23,24,24,24,24,24,24,24,26,26,26,27,27,28];
-const TIERS = [
-  [6, 11, 'Santai Total', '#7cc4a0', 'Tren datang dan pergi, kamu tetap tenang. Kamu tahu apa yang penting buatmu.', 'Pertahankan', 'Kebiasaanmu sudah sehat. Pastikan santai bukan berarti melewatkan kesempatan yang benar-benar kamu mau.'],
-  [12, 17, 'Penonton Santai', '#ffc42e', 'Kamu mengikuti kabar, tapi tidak sampai gelisah kalau ketinggalan.', 'Tetap selektif', 'Ikuti akun yang memberi info berguna (lomba, beasiswa), dan bisukan yang hanya bikin membandingkan diri.'],
-  [18, 23, 'Selalu Update', '#ff8a3d', 'Kamu cukup sering merasa perlu tahu apa yang terjadi supaya tidak tertinggal.', 'Coba jeda sejenak', 'Atur jam bebas media sosial, misalnya satu jam sebelum tidur. Pilih kegiatan karena minat, bukan karena semua orang ikut.'],
-  [24, 30, 'Pemburu Notifikasi', '#ff3b47', 'Rasa takut ketinggalan cukup kuat dan bisa bikin capek sendiri.', 'Kamu tidak harus ikut semuanya', 'Matikan notifikasi yang tidak penting dan tulis 2–3 tujuanmu semester ini. Capaian teman adalah jalan mereka, bukan ukuran nilaimu.']
+const A = Object.fromEntries(ACTS.map((a) => [a.id, a]));
+const SITS = [
+  { act: 'comp', who: 'dimas.dev', av: 'D', time: '15 menit lalu', big: 'Juara 1 Hackathon Nasional 2026!', likes: '412', text: 'Temanmu berhasil memenangkan kompetisi nasional.', bg: '#e08a00' },
+  { act: 'org', who: 'nadia.ak', av: 'N', time: '1 jam lalu', big: 'Resmi jadi staf BEM, HIMA, dan UKM Robotik semester ini!', likes: '238', text: 'Teman-temanmu ikut banyak organisasi sekaligus.', bg: '#ff3b47' },
+  { act: 'intern', who: 'rizky.codes', av: 'R', time: '3 jam lalu', big: 'Diterima magang di startup teknologi!', likes: '509', text: 'Temanmu mengunggah pengumuman diterima magang.', bg: '#2f6fe0' },
+  { act: 'acad', who: 'Grup Angkatan SI 2025', av: 'G', time: 'baru saja', big: '"Yang belum daftar program pertukaran mahasiswa tinggal 5 orang lho!"', likes: '87', text: 'Hampir semua temanmu ikut program kampus tertentu.', bg: '#7a4fd6' }
+];
+const REASONS = [
+  { id: 'int', label: 'Memang sesuai minat dan tujuanku', tag: 'Motivasi intrinsik', color: '#1f9a66', h: 'Pilihanmu datang dari dalam diri', p: 'Kamu memilih karena minat dan tujuan pribadi. Ini jenis motivasi yang biasanya paling tahan lama, karena tidak bergantung pada apa yang dilakukan orang lain.' },
+  { id: 'ext', label: 'Bagus untuk CV dan karier', tag: 'Motivasi ekstrinsik', color: '#2f6fe0', h: 'Kamu berpikir ke depan', p: 'Manfaat nyata seperti CV, relasi, dan peluang kerja jadi pertimbanganmu. Wajar, asalkan kamu tetap menikmati prosesnya.' },
+  { id: 'fomo', label: 'Takut ketinggalan kesempatan', tag: 'FoMO', color: '#ff3b47', h: 'Ada rasa takut ketinggalan', p: 'Melihat kesempatan yang diambil orang lain bisa memunculkan rasa takut tertinggal. Itu manusiawi. Coba tanyakan: kalau tidak ada yang tahu, apakah aku tetap mau ikut?' },
+  { id: 'sc', label: 'Teman-teman bisa, aku juga harus', tag: 'Social comparison', color: '#e08a00', h: 'Kamu membandingkan diri dengan teman', p: 'Capaian teman bisa jadi inspirasi, tapi juga tekanan. Ingat, setiap orang punya jalur dan waktunya sendiri.' }
 ];
 const $ = (id) => document.getElementById(id);
-const fmt = (v) => v.toFixed(1).replace('.', ',');
-const mean = DATA.reduce((a, b) => a + b, 0) / DATA.length;
-let i = 0, total = null, share = '';
-const ans = new Array(6).fill(null);
+const S = { picks: [], sit: null, decision: null, drop: null, add: null, reason: null };
 
-$('segs').innerHTML = Q.map(() => '<i></i>').join('');
-$('opts').innerHTML = LABELS.map((l, k) => `<button class="opt" type="button" data-v="${k + 1}"><span class="n">${k + 1}</span><span>${l}</span></button>`).join('');
-$('s-mean').textContent = fmt(mean);
-$('s-range').textContent = `${DATA[0]}–${DATA[DATA.length - 1]}`;
-const counts = TIERS.map(([a, b]) => DATA.filter((v) => v >= a && v <= b).length);
-$('dist').innerHTML = TIERS.map((t, k) => `<i style="width:${counts[k]}%;background:${t[3]}"></i>`).join('');
-$('levels').innerHTML = TIERS.map((t, k) => `<div class="lv"><i style="background:${t[3]}"></i><span><b>${t[2]}</b><em>${t[0]}–${t[1]}</em></span><small>${counts[k]} orang</small></div>`).join('');
+// intro fan
+$('fan').innerHTML = ACTS.map((a, k) => {
+  const ang = (k - 2.5) * 9, dx = (k - 2.5) * 24;
+  return `<div class="mini" style="background:${a.color};transform:translateX(${dx}px) rotate(${ang}deg);animation-delay:${k * .07}s">${a.name}</div>`;
+}).join('');
 
-function screen(name) {
-  document.body.dataset.screen = name;
-  $('s-intro').hidden = name !== 'intro'; $('s-quiz').hidden = name !== 'quiz'; $('s-res').hidden = name !== 'result';
+function go(n) {
+  ['s0', 's1', 's2', 's3', 's4'].forEach((id, k) => { $(id).hidden = k !== n; });
+  $('stagebar').hidden = n === 0 || n === 4;
+  [...$('stagebar').children].forEach((s) => { const v = +s.dataset.s; s.classList.toggle('on', v === n); s.classList.toggle('done', v < n); });
   window.scrollTo({ top: 0 });
 }
-function show() {
-  [...$('segs').children].forEach((s, k) => s.classList.toggle('on', k <= i));
-  $('count').textContent = `${i + 1}/6`;
-  $('tag').textContent = DIMS[Q[i][1]];
-  $('qtext').textContent = Q[i][0];
-  const st = $('story'); st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop');
-  [...$('opts').children].forEach((o) => o.classList.toggle('sel', +o.dataset.v === ans[i]));
-  $('back').disabled = i === 0;
-}
-let busy = false;
-function pick(v) {
-  if (busy) return; busy = true;
-  ans[i] = v;
-  [...$('opts').children].forEach((o) => o.classList.toggle('sel', +o.dataset.v === v));
-  setTimeout(() => { busy = false; if (i < 5) { i++; show(); } else result(); }, 230);
-}
-function result() {
-  total = ans.reduce((a, b) => a + b, 0);
-  const t = TIERS.find(([a, b]) => total >= a && total <= b);
-  screen('result');
-  $('tier').textContent = t[2]; $('desc').textContent = t[4];
-  $('tiph').textContent = t[5]; $('tipp').textContent = t[6];
-  $('ref').textContent = `Sebagai gambaran, rata-rata skor 101 mahasiswa SI 2025 yang disurvei adalah ${fmt(mean)}. Tidak ada skor yang benar atau salah.`;
-  const sums = [0, 0, 0]; Q.forEach((q, k) => { sums[q[1]] += ans[k]; });
-  const avg = sums.map((s) => s / 2), mx = Math.max(...avg);
-  $('dims').innerHTML = DIMS.map((n, d) => `<div class="dim"><span>${n}</span><span class="v">${fmt(avg[d])} / 5</span><span class="track"><i class="${avg[d] === mx ? 'top' : ''}" style="width:0"></i></span></div>`).join('');
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    [...$('dims').querySelectorAll('.track i')].forEach((el, d) => { el.style.width = (avg[d] / 5 * 100) + '%'; });
-  }));
-  const el = $('score');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) el.textContent = total;
-  else { let n = 6; const tick = () => { el.textContent = n; if (n < total) { n++; setTimeout(tick, 45); } }; tick(); }
-  share = `Hasil kuis FoMO aku: "${t[2]}" (skor ${total}/30). Coba juga di booth Kelompok 7!`;
-  $('toast').hidden = true;
-  draw();
-}
-function draw() {
-  const s = $('chart'); if (total == null) return;
-  const W = s.clientWidth, H = s.clientHeight; if (!W) return;
-  const m = 12, x = (v) => m + (v - 6) / 24 * (W - 2 * m);
-  const r = W < 380 ? 2.6 : 3.4, gap = r * 2 + 1, base = H - 26, c = {};
-  let dots = '';
-  DATA.forEach((v) => { c[v] = (c[v] || 0) + 1; dots += `<circle cx="${x(v).toFixed(1)}" cy="${(base - (c[v] - .5) * gap).toFixed(1)}" r="${r}" fill="var(--line)"/>`; });
-  const ticks = [6, 12, 18, 24, 30].map((v) => `<line x1="${x(v)}" x2="${x(v)}" y1="${base + 2}" y2="${base + 7}" stroke="var(--mute)"/><text x="${x(v)}" y="${base + 21}" text-anchor="${v === 6 ? 'start' : v === 30 ? 'end' : 'middle'}">${v}</text>`).join('');
-  const you = x(total);
-  s.innerHTML = `<line x1="${m}" x2="${W - m}" y1="${base + 2}" y2="${base + 2}" stroke="var(--mute)"/>${ticks}${dots}
-    <line x1="${you}" x2="${you}" y1="14" y2="${base}" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="${you}" cy="12" r="7" fill="var(--red)" stroke="var(--card)" stroke-width="3"/>`;
-}
-const ro = new ResizeObserver(draw); ro.observe($('fig'));
+const pill = (id) => `<span class="pill"><i style="background:${A[id].color}"></i>${A[id].id_name}</span>`;
 
-$('start').addEventListener('click', () => { i = 0; ans.fill(null); screen('quiz'); show(); });
-$('opts').addEventListener('click', (e) => { const o = e.target.closest('.opt'); if (o) pick(+o.dataset.v); });
-$('back').addEventListener('click', () => { if (i > 0) { i--; show(); } });
-$('again').addEventListener('click', () => { total = null; i = 0; ans.fill(null); screen('quiz'); show(); });
+// Stage 1
+function renderHand() {
+  $('hand').innerHTML = ACTS.map((a) => {
+    const on = S.picks.includes(a.id), full = S.picks.length >= 3 && !on;
+    return `<button class="act${on ? ' sel' : ''}${full ? ' dim' : ''}" type="button" data-id="${a.id}" aria-pressed="${on}">
+      <span class="top" style="background:${a.color}">${ICON[a.id]}<span class="chk">${on ? S.picks.indexOf(a.id) + 1 : ''}</span></span>
+      <span class="body"><h3>${a.name}</h3><p>${a.id_name} · ${a.desc}</p></span></button>`;
+  }).join('');
+  $('nsel').textContent = S.picks.length;
+  $('hintsel').textContent = S.picks.length === 3 ? 'Tap lagi untuk membatalkan' : 'Tap kartu untuk memilih';
+  $('to2').disabled = S.picks.length !== 3;
+}
+$('hand').addEventListener('click', (e) => {
+  const b = e.target.closest('.act'); if (!b) return;
+  const id = b.dataset.id, k = S.picks.indexOf(id);
+  if (k >= 0) S.picks.splice(k, 1); else if (S.picks.length < 3) S.picks.push(id);
+  renderHand();
+});
+
+// Stage 2
+function setupStage2() {
+  $('path2').innerHTML = S.picks.map(pill).join('');
+  $('flip').classList.remove('open'); $('sit').hidden = true; $('to3').hidden = true;
+  S.sit = SITS[Math.floor(Math.random() * SITS.length)];
+  const s = S.sit;
+  $('post').innerHTML = `<div class="post-h"><span class="av" style="background:${s.bg}">${s.av}</span><span><b></b><small>${s.time}</small></span></div>
+    <div class="post-img" style="background:${s.bg}"><strong></strong></div>
+    <div class="post-f"><span><b>${s.likes}</b> suka</span><span>${A[s.act].name}</span></div>`;
+  $('post').querySelector('.post-h b').textContent = '@' + s.who;
+  $('post').querySelector('.post-img strong').textContent = s.big;
+}
+function openCard() {
+  const f = $('flip'); if (f.classList.contains('open')) return;
+  f.classList.add('open');
+  const s = S.sit, mine = S.picks.includes(s.act);
+  $('sit').textContent = s.text + (mine ? ` Kamu juga memilih ${A[s.act].id_name}, tapi sepertinya temanmu sudah selangkah lebih jauh.` : ` Kamu tidak memilih ${A[s.act].id_name}.`);
+  setTimeout(() => { $('sit').hidden = false; $('to3').hidden = false; }, 450);
+}
+$('flip').addEventListener('click', openCard);
+$('flip').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(); } });
+
+// Stage 3
+function setupStage3() {
+  S.decision = null; S.drop = null; S.add = null; S.reason = null;
+  $('path3').innerHTML = S.picks.map(pill).join('');
+  const s = S.sit;
+  $('q3').textContent = `Setelah melihat kabar tentang ${A[s.act].id_name.toLowerCase()}, apakah kamu tetap pada pilihanmu?`;
+  $('stay').classList.remove('sel'); $('switch').classList.remove('sel');
+  $('swap').hidden = true; $('why').hidden = true;
+  $('reasons').innerHTML = REASONS.map((r) => `<button class="reason" type="button" data-id="${r.id}">${r.label}</button>`).join('');
+  check3();
+}
+function renderSwap() {
+  $('dropRow').innerHTML = S.picks.map((id) => `<button class="chipbtn drop${S.drop === id ? ' sel' : ''}" type="button" data-id="${id}"><i style="background:${A[id].color}"></i>${A[id].id_name}</button>`).join('');
+  const rest = ACTS.filter((a) => !S.picks.includes(a.id));
+  $('addRow').innerHTML = rest.map((a) => `<button class="chipbtn${S.add === a.id ? ' sel' : ''}" type="button" data-id="${a.id}"><i style="background:${a.color}"></i>${a.id_name}</button>`).join('');
+}
+function check3() {
+  const okSwap = S.decision === 'stay' || (S.decision === 'switch' && S.drop && S.add);
+  $('why').hidden = !okSwap;
+  $('finish').disabled = !(okSwap && S.reason);
+}
+$('stay').addEventListener('click', () => { S.decision = 'stay'; $('stay').classList.add('sel'); $('switch').classList.remove('sel'); $('swap').hidden = true; check3(); });
+$('switch').addEventListener('click', () => { S.decision = 'switch'; $('switch').classList.add('sel'); $('stay').classList.remove('sel'); $('swap').hidden = false; renderSwap(); check3(); });
+$('dropRow').addEventListener('click', (e) => { const b = e.target.closest('.chipbtn'); if (!b) return; S.drop = b.dataset.id; renderSwap(); check3(); });
+$('addRow').addEventListener('click', (e) => { const b = e.target.closest('.chipbtn'); if (!b) return; S.add = b.dataset.id; renderSwap(); check3(); });
+$('reasons').addEventListener('click', (e) => {
+  const b = e.target.closest('.reason'); if (!b) return; S.reason = b.dataset.id;
+  [...$('reasons').children].forEach((x) => x.classList.toggle('sel', x === b)); check3();
+});
+
+// Hasil
+const KEY = 'k7-choose-path-tally';
+function tally(add) {
+  let t = { stay: 0, switch: 0 };
+  try { t = JSON.parse(localStorage.getItem(KEY)) || t; } catch (e) {}
+  if (add) { t[add] = (t[add] || 0) + 1; try { localStorage.setItem(KEY, JSON.stringify(t)); } catch (e) {} }
+  const n = t.stay + t.switch;
+  $('tbar').innerHTML = n ? `<i style="width:${100 * t.stay / n}%;background:var(--dark)"></i><i style="width:${100 * t.switch / n}%;background:var(--red)"></i>` : '';
+  $('tcount').textContent = n ? `${n} pemain · STAY ${t.stay} · SWITCH ${t.switch}` : 'Belum ada pemain.';
+}
+let share = '';
+function finish() {
+  const final = S.decision === 'switch' ? S.picks.map((id) => id === S.drop ? S.add : id) : S.picks.slice();
+  const r = REASONS.find((x) => x.id === S.reason);
+  $('r-title').textContent = S.decision === 'stay' ? 'Kamu tetap di jalurmu' : 'Kamu mengubah jalurmu';
+  $('r-text').textContent = S.decision === 'stay'
+    ? `Kabar tentang ${A[S.sit.act].id_name.toLowerCase()} tidak menggeser prioritasmu. Itu pilihan yang sah.`
+    : `Kamu melepas ${A[S.drop].id_name} dan memilih ${A[S.add].id_name}. Berubah pikiran juga pilihan yang sah.`;
+  $('r-cards').innerHTML = final.map((id) => `<div class="fcard${S.decision === 'switch' && id === S.add ? ' new' : ''}"><div style="background:${A[id].color}">${ICON[id]}</div><p>${A[id].id_name}</p></div>`).join('');
+  $('r-tag').textContent = r.tag; $('r-tag').style.background = r.color; $('r-tag').style.color = '#fff';
+  $('r-h').textContent = r.h; $('r-p').textContent = r.p;
+  share = `Choose Your Path: aku ${S.decision.toUpperCase()} dengan ${final.map((id) => A[id].id_name).join(', ')}. Alasanku: ${r.label.toLowerCase()}. Main juga di booth Kelompok 7!`;
+  $('toast').hidden = true;
+  tally(S.decision);
+  go(4);
+}
+
+$('go').addEventListener('click', () => { S.picks = []; renderHand(); go(1); });
+$('to2').addEventListener('click', () => { setupStage2(); go(2); });
+$('to3').addEventListener('click', () => { setupStage3(); go(3); });
+$('finish').addEventListener('click', finish);
+$('again').addEventListener('click', () => { S.picks = []; renderHand(); go(1); });
+$('treset').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch (e) {} tally(); });
 $('copy').addEventListener('click', async () => {
-  const tst = $('toast'); tst.hidden = false;
-  try { await navigator.clipboard.writeText(share); tst.textContent = 'Hasil disalin. Tempel di story atau chat temanmu!'; }
-  catch { tst.textContent = share; }
+  const t = $('toast'); t.hidden = false;
+  try { await navigator.clipboard.writeText(share); t.textContent = 'Hasil disalin!'; } catch (e) { t.textContent = share; }
 });
-document.addEventListener('keydown', (e) => {
-  if (document.body.dataset.screen !== 'quiz') return;
-  const v = +e.key; if (v >= 1 && v <= 5) pick(v);
-  if (e.key === 'ArrowLeft' && i > 0) { i--; show(); }
-});
+go(0);
 }
 </script>
 </body>
